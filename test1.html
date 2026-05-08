@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>តេស្តភាសាអង់គ្លេស ថ្នាក់ទី១០</title>
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .quiz-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+        h2 { text-align: center; color: #2c3e50; }
+        .info {
+            background: #e8f4fd;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+        .question { margin-bottom: 20px; display: none; }
+        .question.active { display: block; }
+        .question-text { font-size: 1.2em; font-weight: bold; margin-bottom: 15px; color: #34495e; }
+        .options { list-style: none; padding: 0; }
+        .options li {
+            margin-bottom: 10px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .options li:hover { background-color: #f0f0f0; }
+        .options li.selected { background-color: #3498db; color: white; border-color: #3498db; }
+        
+        .controls { display: flex; justify-content: space-between; margin-top: 20px; }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        .btn-skip { background-color: #95a5a6; color: white; }
+        .btn-next { background-color: #2ecc71; color: white; }
+        
+        #result { text-align: center; display: none; }
+        .score-big { font-size: 3em; color: #2ecc71; font-weight: bold; }
+        .summary { margin: 20px 0; text-align: left; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="quiz-box">
+        <h2>តេស្តភាសាអង់គ្លេស ថ្នាក់ទី១០</h2>
+        <div class="info">
+            ចំណាំ៖ ឆ្លើយត្រូវ +២ពិន្ទុ | ឆ្លើយខុស -១ពិន្ទុ | រំលង ០ពិន្ទុ
+        </div>
+        
+        <div id="questions-area">
+            <!-- សំណួរនឹងបង្ហាញនៅទីនេះដោយ JavaScript -->
+        </div>
+
+        <div class="controls">
+            <button class="btn-skip" onclick="skipQuestion()">រំលង (Skip)</button>
+            <button class="btn-next" onclick="nextQuestion()">បន្ទាប់ (Next)</button>
+        </div>
+    </div>
+
+    <div id="result">
+        <h2>លទ្ធផលរបស់អ្នក</h2>
+        <div class="score-big" id="final-score">0</div>
+        <p>/ ២០ ពិន្ទុ</p>
+        <div class="summary" id="stat-summary"></div>
+        <button onclick="location.reload()" style="background: #3498db; color:white;">ធ្វើតេស្តឡើងវិញ</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "1. I ___ to school by bicycle every day.", a: ["go", "goes", "going", "gone"], correct: 0 },
+        { q: "2. Angkor Wat ___ built in the 12th century.", a: ["is", "was", "were", "are"], correct: 1 },
+        { q: "3. You should wear a ___ when you ride a motorcycle.", a: ["hat", "mask", "helmet", "glasses"], correct: 2 },
+        { q: "4. She is interested ___ learning English.", a: ["at", "on", "for", "in"], correct: 3 },
+        { q: "5. If it rains, I ___ at home.", a: ["stay", "will stay", "stayed", "staying"], correct: 1 },
+        { q: "6. My father ___ to Siem Reap last week.", a: ["went", "go", "goes", "gone"], correct: 0 },
+        { q: "7. ___ you ever been to Phnom Penh?", a: ["Do", "Did", "Have", "Has"], correct: 2 },
+        { q: "8. Dara is ___ engineer.", a: ["a", "an", "the", "any"], correct: 1 },
+        { q: "9. I study hard ___ I want to pass the exam.", a: ["but", "so", "because", "although"], correct: 2 },
+        { q: "10. Excuse me, ___ is the nearest pharmacy?", a: ["where", "what", "who", "when"], correct: 0 }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let skipCount = 0;
+    let selectedAnswer = null;
+
+    function loadQuestion() {
+        const area = document.getElementById('questions-area');
+        area.innerHTML = "";
+        
+        const qData = questions[currentIdx];
+        const qDiv = document.createElement('div');
+        qDiv.className = "question active";
+        
+        const qText = document.createElement('div');
+        qText.className = "question-text";
+        qText.innerText = qData.q;
+        qDiv.appendChild(qText);
+        
+        const optionsUl = document.createElement('ul');
+        optionsUl.className = "options";
+        
+        qData.a.forEach((opt, index) => {
+            const li = document.createElement('li');
+            li.innerText = opt;
+            li.onclick = () => {
+                const allOpts = optionsUl.querySelectorAll('li');
+                allOpts.forEach(item => item.classList.remove('selected'));
+                li.classList.add('selected');
+                selectedAnswer = index;
+            };
+            optionsUl.appendChild(li);
+        });
+        
+        qDiv.appendChild(optionsUl);
+        area.appendChild(qDiv);
+        selectedAnswer = null;
+    }
+
+    function nextQuestion() {
+        if (selectedAnswer === null) {
+            alert("សូមជ្រើសរើសចម្លើយមួយ ឬចុច 'រំលង' បើសិនជាអ្នកមិនដឹង!");
+            return;
+        }
+
+        if (selectedAnswer === questions[currentIdx].correct) {
+            score += 2;
+            correctCount++;
+        } else {
+            score -= 1;
+            wrongCount++;
+        }
+        
+        proceed();
+    }
+
+    function skipQuestion() {
+        skipCount++;
+        proceed();
+    }
+
+    function proceed() {
+        currentIdx++;
+        if (currentIdx < questions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-box').style.display = 'none';
+        const resultDiv = document.getElementById('result');
+        resultDiv.style.display = 'block';
+        
+        document.getElementById('final-score').innerText = score;
+        document.getElementById('stat-summary').innerHTML = `
+            <p>✅ ឆ្លើយត្រូវ៖ ${correctCount} (បាន ${correctCount * 2} ពិន្ទុ)</p>
+            <p>❌ ឆ្លើយខុស៖ ${wrongCount} (ដក ${wrongCount} ពិន្ទុ)</p>
+            <p>⏭️ រំលង៖ ${skipCount} (០ ពិន្ទុ)</p>
+        `;
+    }
+
+    // ចាប់ផ្តើមសំណួរដំបូង
+    loadQuestion();
+</script>
+
+</body>
+</html>
